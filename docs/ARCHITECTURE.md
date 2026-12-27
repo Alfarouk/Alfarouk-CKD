@@ -1,24 +1,24 @@
 # Architecture
 
 ```mermaid
-flowchart LR
-  A[Image and input profile] --> B[Model registry]
-  B --> C[Hash and tensor checks]
-  C --> D[One local CPU model]
-  D --> E[Four pixel-label IDs]
-  D --> F[Two classifier indices]
-  E --> G[Geometry and overlay]
-  F --> H[Logits and index scores]
-  I[Manual masks or five-label training] --> J[Separate label contract]
-  J --> G
-  G --> K[Local browser and file exports]
-  H --> K
+flowchart TD
+  A[Image and input profile] --> B[Registry and hash checks]
+  B -->|Ultrasound| C[Swin Transformer V2 Tiny]
+  B -->|Renal histopathology| D[ConvNeXt Tiny]
+  C --> E[Four-class kidney mask]
+  E --> F[Region measurements and overlay]
+  D --> G[Two logits and index scores for sclerosis research]
+  H[Manual masks] -->|Selected label schema| F
+  I[Separate five-label Swin training] --> J[Five-label prediction]
+  J --> F
+  F --> K[Browser and CLI exports]
+  G --> K
 ```
 
 ## Registered inference
 
 `model_registry.json` lists the models, checkpoint and safetensors hashes,
-private asset release and allowed input profiles. `supplied.py` builds the
+GitHub release and allowed input profiles. `supplied.py` builds the
 models, imports checkpoints and prepares images. The CLI and HTTP server call
 the same inference runner. Opening the UI does not load a model or asset.
 
@@ -27,6 +27,12 @@ model and tensors afterward. CPU inference uses two threads. Downloads happen
 only when requested. The fetch command uses the existing GitHub CLI sign-in,
 checks each asset in a temporary folder and adds it to the model folder only
 if the destination does not already exist.
+
+The two paths run independently. Swin accepts either grayscale profile and
+returns a mask for anatomical feature extraction. The analysis code measures
+foreground area, axes, coverage and per-label pixel counts. ConvNeXt accepts
+all three RGB profiles and produces two scores for each histopathology patch.
+The checkpoint does not specify which index represents sclerosis.
 
 ## Label contracts and training
 

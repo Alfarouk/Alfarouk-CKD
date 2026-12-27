@@ -23,7 +23,7 @@ from PIL import Image
 
 from .contracts import MAX_PIXELS
 
-MODEL_IDS = {"source-swin-four", "biopsy-efficientnet", "sclerosis-convnext"}
+MODEL_IDS = {"source-swin-four", "sclerosis-convnext"}
 _LOCK = threading.Lock()
 PROFILES = {
     "source-clahe-256": {
@@ -68,7 +68,7 @@ def file_hash(path):
 
 def software_versions():
     result = {}
-    for name in ["torch", "torchvision", "transformers", "safetensors", "numpy", "Pillow", "opencv-python-headless"]:
+    for name in ["torch", "transformers", "safetensors", "numpy", "Pillow", "opencv-python-headless"]:
         try:
             result[name] = version(name)
         except PackageNotFoundError:
@@ -79,7 +79,7 @@ def software_versions():
 def registry():
     value = json.loads(files("ckd_research").joinpath("model_registry.json").read_text())
     if (not isinstance(value, dict) or value.get("schema_version") != 1
-            or not isinstance(value.get("models"), list) or len(value["models"]) != 3
+            or not isinstance(value.get("models"), list) or len(value["models"]) != len(MODEL_IDS)
             or {s.get("id") for s in value["models"] if isinstance(s, dict)} != MODEL_IDS):
         raise ValueError("Unsupported model registry")
     for spec in value["models"]:
@@ -114,16 +114,9 @@ def model_status(directory):
 
 def build_model(model_id):
     """Offline, explicit library runtime configurations; never from_pretrained."""
-    import torch
     if model_id == "source-swin-four":
         from .model import SourceSwinV2Segmentation
         model = SourceSwinV2Segmentation()
-    elif model_id == "biopsy-efficientnet":
-        from torchvision.models import efficientnet_b4
-        model = efficientnet_b4(weights=None)
-        # The checkpoint names a nested head. Its parameterless operation is
-        # not encoded. Identity is an explicit research runtime assumption.
-        model.classifier[1] = torch.nn.Sequential(torch.nn.Identity(), torch.nn.Linear(1792, 2))
     elif model_id == "sclerosis-convnext":
         from transformers import ConvNextConfig, ConvNextForImageClassification
         model = ConvNextForImageClassification(ConvNextConfig(
@@ -332,7 +325,7 @@ def fetch_models(directory, *, include_originals=False):
                 process = subprocess.run(["gh", "release", "download", catalog["release"], "--repo", catalog["repository"],
                     "--pattern", asset["name"], "--dir", temporary], capture_output=True, text=True, timeout=600)
                 if process.returncode:
-                    raise ValueError("Private model download failed. Check gh sign-in and access to the existing private repository.")
+                    raise ValueError("Model download failed. Check gh sign-in and access to the registered release.")
                 downloaded = Path(temporary) / asset["name"]
                 if not downloaded.is_file() or file_hash(downloaded) != asset["sha256"]:
                     raise ValueError("Downloaded model asset hash mismatch")

@@ -50,7 +50,7 @@ def parser():
     web.add_argument("--models-dir", type=Path, default=Path("models"))
     models = commands.add_parser("models", help="List registered checkpoints, available files and input profiles")
     models.add_argument("--models-dir", type=Path, default=Path("models"))
-    fetch = commands.add_parser("fetch-models", help="Verify/download private release assets using existing gh authentication")
+    fetch = commands.add_parser("fetch-models", help="Verify/download registered release assets using existing gh authentication")
     fetch.add_argument("--models-dir", type=Path, default=Path("models"))
     fetch.add_argument("--include-originals", action="store_true")
     convert = commands.add_parser("import-models", help="Convert registered checkpoint files with restricted tensor loading")

@@ -1,22 +1,21 @@
 # Model card
 
-Kidney Segmentation Lab runs the three image models below and measures labelled
+Kidney Segmentation Lab runs the two image models below and measures labelled
 regions. Their outputs support image-model research, not diagnosis or disease
 staging.
 
 | Model asset | Runtime | Output | Input contract |
 | --- | --- | --- | --- |
-| best_swinv2_kidney.pth | Swin V2 tiny with five decoder blocks | Four pixel-label IDs | Grayscale 256 and grayscale 256/CLAHE profiles |
-| biopsy_pathologist.pth | TorchVision EfficientNet-B4 with nested linear head | Two indices | Three explicit RGB research profiles |
-| kidney_sclerosis_convnext.pth | Transformers ConvNeXt tiny | Two indices | Three explicit RGB research profiles |
+| best_swinv2_kidney.pth | Swin Transformer V2 Tiny with five decoder blocks | Four pixel-label IDs | Grayscale 256 and grayscale 256/CLAHE profiles |
+| kidney_sclerosis_convnext.pth | Transformers ConvNeXt Tiny | Two indices | Three explicit RGB research profiles |
 
 The registry pins checkpoint and safetensors hashes. Inference uses the
-safetensors assets in the private model release. The loader checks every
+safetensors assets in the registered GitHub release. The loader checks every
 tensor name, shape and finite value. A matching state dictionary means the
 weights fit the configured model. It does not identify
 undocumented operations or class meanings, or establish clinical performance.
 
-## Swin V2
+## Swin Transformer V2 Tiny for kidney ultrasound segmentation
 
 The four-class configuration uses a 256 × 256 input, batch size 8 and learning
 rate 0.0002. Its checkpoint records zero-based `epoch=40` and a plan of 50 epochs.
@@ -34,17 +33,17 @@ the original dataset or its annotation rules. The four output IDs remain
 neutral. Their anatomical meanings are unverified. Keep them separate from the five-label
 training pipeline.
 
-## Classifiers
+## ConvNeXt Tiny for renal histopathology
 
-The classifier checkpoints contain tensors without class names, output order,
-input recipe, dataset, split, training history or accuracy. Swapping label names
-would leave the same weights intact, so tensor values alone cannot identify a class.
+The classifier is intended for sclerosis research. Its checkpoint does not
+record class names, output order, input recipe, dataset, split, training
+history or accuracy. The workbench reports both indices without assigning
+either one a clinical meaning.
 
-EfficientNet uses the B4 backbone and a nested Identity→Linear head. ConvNeXt
-uses tiny widths/depths, GELU and layer-normalization epsilon 1e-12. These are
-explicit inference configurations. The weights do not uniquely identify
-operations that have no saved parameters: Identity and ReLU head variants
-accept the same biopsy weights but give different outputs on generated inputs.
+The Transformers model uses stage depths [3, 3, 9, 3], hidden sizes
+[96, 192, 384, 768], GELU and layer-normalization epsilon 1e-12. These are
+explicit inference settings. Matching tensor shapes alone cannot confirm
+the original training configuration.
 
 The profiles are RGB 224/ImageNet normalization, RGB 380/ImageNet normalization
 and RGB 224/unit range. Each report records the selected profile, raw logits and
@@ -67,7 +66,6 @@ and split history, and independent evaluation.
 
 - [PyTorch restricted serialization](https://docs.pytorch.org/docs/2.15/notes/serialization.html)
 - [Transformers Swin V2](https://huggingface.co/docs/transformers/model_doc/swinv2)
-- [TorchVision EfficientNet-B4](https://docs.pytorch.org/vision/main/models/generated/torchvision.models.efficientnet_b4.html)
 - [Transformers ConvNeXt](https://huggingface.co/docs/transformers/model_doc/convnext)
 - [kidneyUS annotation format and access terms](https://github.com/rsingla92/kidneyUS)
 

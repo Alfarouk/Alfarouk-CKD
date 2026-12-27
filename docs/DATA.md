@@ -58,9 +58,9 @@ image access and has non-commercial use terms. Use the dataset’s own annotatio
 guide and permissions if you work with it. Do not transfer its anatomical names
 to an unrelated checkpoint based on a similar file structure.
 
-## Classifiers and samples
+## ConvNeXt and samples
 
-Classifier checkpoints do not record dataset identity, class names, output order
-or training input settings. Their outputs remain neutral indices. Generated
+The ConvNeXt checkpoint does not record dataset identity, class names, output
+order or training input settings. Its outputs remain neutral indices. Generated
 images exercise import, geometry, inference and exports offline; they cannot
 establish accuracy or label meaning.

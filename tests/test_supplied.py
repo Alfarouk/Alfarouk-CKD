@@ -10,6 +10,7 @@ import pytest
 
 from ckd_research import supplied
 from ckd_research.analysis import overlap
+from ckd_research.cli import main
 from ckd_research.pipeline import analyze, write_result
 
 
@@ -25,11 +26,35 @@ def test_registry_has_hash_bound_assets_and_no_invented_class_meanings():
     value = supplied.registry()
     assert value["repository"] == "Alfarouk/Alfarouk-CKD"
     assert value["release"] == "v1.1.0"
+    assert [(m["id"], m["task"], m["class_count"]) for m in value["models"]] == [
+        ("source-swin-four", "segmentation", 4),
+        ("sclerosis-convnext", "classification", 2),
+    ]
     for model in value["models"]:
         assert len(model["weights"]["sha256"]) == len(model["original"]["sha256"]) == 64
         assert model["weights"]["name"].endswith(".safetensors")
         assert "id2label" not in model and "class_names" not in model
         assert model["semantic_limits"]
+
+
+def test_cli_inventory_and_import_only_use_registered_checkpoints(tmp_path, capsys, monkeypatch):
+    assert main(["models", "--models-dir", str(tmp_path)]) == 0
+    models = json.loads(capsys.readouterr().out)
+    assert {m["id"]: m["input_profiles"] for m in models} == {
+        "source-swin-four": ["source-clahe-256", "source-training-256"],
+        "sclerosis-convnext": ["research-rgb-224", "research-rgb-380", "research-rgb-224-unit"],
+    }
+    imports = []
+    monkeypatch.setattr(supplied, "convert_original",
+                        lambda model_id, path, directory: imports.append((model_id, path.name)))
+    assert main(["import-models", "--source-dir", str(tmp_path), "--models-dir", str(tmp_path)]) == 0
+    assert imports == [("source-swin-four", "best_swinv2_kidney.pth"),
+                       ("sclerosis-convnext", "kidney_sclerosis_convnext.pth")]
+
+
+def test_unknown_model_rejected_before_loading_dependencies():
+    with pytest.raises(ValueError, match="Unknown model"):
+        supplied.build_model("unregistered")
 
 
 @pytest.mark.parametrize("profile,shape", [
@@ -109,13 +134,16 @@ def test_missing_or_corrupt_weights_stop_before_model_build(tmp_path, monkeypatc
         supplied.run_model("source-swin-four", image_bytes(), tmp_path, profile_id="source-clahe-256")
 
 
-def test_wrong_task_profile_rejected_before_loading(tmp_path):
-    pytest.importorskip("torch")
+@pytest.mark.parametrize("model_id,profile", [
+    ("source-swin-four", "research-rgb-224"),
+    ("sclerosis-convnext", "source-training-256"),
+])
+def test_wrong_task_profile_rejected_before_loading(tmp_path, model_id, profile):
     with pytest.raises(ValueError, match="does not belong"):
-        supplied.run_model("source-swin-four", image_bytes(), tmp_path, profile_id="research-rgb-224")
+        supplied.run_model(model_id, image_bytes(), tmp_path, profile_id=profile)
 
 
-def test_download_is_private_hash_checked_and_does_not_replace_existing_data(tmp_path, monkeypatch):
+def test_download_is_hash_checked_and_does_not_replace_existing_data(tmp_path, monkeypatch):
     content = b"test dense tensor asset"
     import hashlib
     sha = hashlib.sha256(content).hexdigest()
@@ -206,11 +234,10 @@ def test_restricted_import_rejects_unexpected_source_hash(tmp_path):
 
 @pytest.mark.parametrize("model_id,shape", [
     ("source-swin-four", (1, 4, 256, 256)),
-    ("biopsy-efficientnet", (1, 2)), ("sclerosis-convnext", (1, 2)),
+    ("sclerosis-convnext", (1, 2)),
 ])
 def test_offline_architecture_forward_contract(model_id, shape, monkeypatch):
     torch = pytest.importorskip("torch")
-    pytest.importorskip("torchvision")
     monkeypatch.setenv("HF_HUB_OFFLINE", "1")
     torch.set_num_threads(2)
     model = supplied.build_model(model_id)

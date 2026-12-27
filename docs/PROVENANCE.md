@@ -4,8 +4,6 @@ The workbench uses the following third-party architectures and libraries:
 
 - [Swin V2](https://huggingface.co/docs/transformers/model_doc/swinv2), through
   Hugging Face Transformers.
-- [EfficientNet-B4](https://docs.pytorch.org/vision/main/models/generated/torchvision.models.efficientnet_b4.html),
-  through TorchVision.
 - [ConvNeXt](https://huggingface.co/docs/transformers/model_doc/convnext), through
   Hugging Face Transformers.
 - PyTorch, safetensors, NumPy, Pillow and OpenCV for tensors, storage and images.
@@ -16,12 +14,12 @@ workbench does not change the terms of its dependencies.
 ## Model assets
 
 `model_registry.json` identifies each checkpoint and operational safetensors
-file by its exact SHA256. Assets are stored in this private repository’s model
-release. Runtime compatibility does not establish training-data rights,
+file by its exact SHA256. The downloader selects only registered files from
+the GitHub release. Runtime compatibility does not establish training-data rights,
 clinical validity or permission to redistribute a model.
 
-The classifier files contain tensors without class names or training input
-settings. Their runtime assumptions are documented in the [model card](MODEL_CARD.md).
+The ConvNeXt checkpoint contains tensors without class names or training input
+settings. The [model card](MODEL_CARD.md) documents the runtime assumptions.
 The four-output Swin checkpoint is distinct from the five-label training pipeline.
 
 ## Data and distribution

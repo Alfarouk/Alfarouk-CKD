@@ -3,7 +3,7 @@
 ```bash
 python -m pip install -e '.[ml,test]'
 python -m pytest
-# Include private-model integration tests after fetching the assets:
+# Include checkpoint integration tests after fetching the assets:
 CKD_MODEL_DIR="$PWD/models" python -m pytest
 ```
 
@@ -20,7 +20,7 @@ ckd fetch-models --models-dir models
 ckd demo --output results/demo
 ckd run-model --id source-swin-four --profile source-training-256 \
   --image results/demo/engineering-fixture.image.png --models-dir models --output results/swin-check
-ckd run-model --id biopsy-efficientnet --profile research-rgb-224 \
+ckd run-model --id sclerosis-convnext --profile research-rgb-224 \
   --image results/demo/engineering-fixture.image.png --models-dir models --output results/classifier-check
 ckd serve --models-dir models
 ```
@@ -33,16 +33,16 @@ error while preserving the previous result.
 
 ## Test coverage
 
-The suite includes 79 tests. Model checks use generated images and registered
-input profiles to check output shapes and finite values. Browser checks cover
-JSON exports, both Swin profiles, four-class mask upload and different
-row/column pixel scales. Run the private-model checks with the verified assets
-when changing a model or input profile.
+The offline tests check both model architectures on generated inputs. They
+also verify that the CLI and HTTP inventory expose only the registered Swin
+and ConvNeXt models. The frontend test checks that the model selector and
+checkpoint count follow the inventory independently of the saved gallery.
 
-Fresh Linux CI checks a clean dependency install and tests without private
-assets. The four private-model integration checks run locally when
-`CKD_MODEL_DIR` points to verified files. Generated inputs test the software;
-they are not an accuracy benchmark or clinical validation.
+Linux CI installs the dependencies and runs the suite without model assets.
+Set `CKD_MODEL_DIR` to the directory containing both verified safetensors
+files to run the additional integration checks. These exercise both Swin
+profiles and all three ConvNeXt profiles over HTTP, plus a ConvNeXt CLI
+export. Generated inputs check software behavior only.
 
 `requirements.lock` records resolved versions. Install them, then install the
 project with `pip install -e . --no-deps`. The UI-only install needs no PyTorch.

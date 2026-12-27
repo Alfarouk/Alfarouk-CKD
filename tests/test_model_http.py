@@ -37,7 +37,8 @@ def post(url, payload):
 def test_model_inventory_and_invalid_model_request(model_server):
     with urllib.request.urlopen(model_server + "/api/models") as response:
         models = json.load(response)["models"]
-    assert len(models) == 3 and all(s["profiles"] for s in models)
+    assert [s["id"] for s in models] == ["source-swin-four", "sclerosis-convnext"]
+    assert all(s["profiles"] for s in models)
     image = png_data(np.zeros((32, 32), dtype=np.uint8))
     with pytest.raises(urllib.error.HTTPError) as exc:
         post(model_server + "/api/run-model", {"model_id": "not-a-model", "profile_id": "research-rgb-224", "image": image})
@@ -56,12 +57,14 @@ def test_manual_source_four_schema_survives_HTTP(model_server):
 
 @pytest.mark.parametrize("model_id,profile,task", [
     ("source-swin-four", "source-training-256", "segmentation"),
-    ("biopsy-efficientnet", "research-rgb-224", "classification"),
+    ("source-swin-four", "source-clahe-256", "segmentation"),
     ("sclerosis-convnext", "research-rgb-224", "classification"),
+    ("sclerosis-convnext", "research-rgb-380", "classification"),
+    ("sclerosis-convnext", "research-rgb-224-unit", "classification"),
 ])
 def test_real_supplied_checkpoint_HTTP_flow(model_server, model_id, profile, task):
     if not os.environ.get("CKD_MODEL_DIR"):
-        pytest.skip("Set CKD_MODEL_DIR to the verified private assets for real checkpoint integration checks")
+        pytest.skip("Set CKD_MODEL_DIR to the verified release assets for real checkpoint integration checks")
     pytest.importorskip("torch")
     y, x = np.mgrid[:64, :64]
     image = np.stack([x * 3, y * 3, (x + y)], axis=-1).astype(np.uint8)
@@ -83,7 +86,7 @@ def test_real_supplied_checkpoint_HTTP_flow(model_server, model_id, profile, tas
 def test_real_classifier_CLI_exports_neutral_logits(tmp_path):
     directory = os.environ.get("CKD_MODEL_DIR")
     if not directory:
-        pytest.skip("Real private model assets not supplied")
+        pytest.skip("Real model assets not supplied")
     pytest.importorskip("torch")
     image = tmp_path / "input.png"
     Image.fromarray(np.full((64, 64, 3), 127, dtype=np.uint8)).save(image)
