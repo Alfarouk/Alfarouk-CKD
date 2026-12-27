@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "Alfarouk/Alfarouk-CKD",
   "release": "v1.1.0",
-  "distribution": "Private release assets; no weights are stored in Git.",
+  "distribution": "GitHub release assets; no weights are stored in Git.",
   "models": [
     {
       "id": "source-swin-four",
@@ -56,38 +56,6 @@
         "val_dice": 0.8047522725330458,
         "scope": "Value stored in the checkpoint; not independently validated performance."
       },
-      "strict_tensor_compatibility_verified": true
-    },
-    {
-      "id": "biopsy-efficientnet",
-      "title": "EfficientNet-B4 \u00b7 two output indices",
-      "task": "classification",
-      "architecture": "TorchVision EfficientNet-B4 with nested two-output linear head",
-      "class_count": 2,
-      "input_profiles": [
-        "research-rgb-224",
-        "research-rgb-380",
-        "research-rgb-224-unit"
-      ],
-      "original": {
-        "name": "biopsy_pathologist.pth",
-        "sha256": "8c4ac72408f4ff1dc3adb2862f8eb1e3a3e60a33d4bde76d18d4f8528ba051d5"
-      },
-      "weights": {
-        "name": "biopsy-efficientnet.safetensors",
-        "sha256": "b95f98cdb7f0ede97c9684cf5550b11d4fd6282d8ec08b32394d4714bccc97da",
-        "bytes": 70779672
-      },
-      "runtime_config": {
-        "builder": "torchvision.models.efficientnet_b4",
-        "pretrained_weights": null,
-        "normalization_eps": 0.001,
-        "normalization_momentum": 0.01,
-        "activation": "SiLU library backbone",
-        "classifier_head": "classifier[1]=Sequential(Identity,Linear(1792,2)); unparameterized operation is a research assumption",
-        "mode": "eval"
-      },
-      "semantic_limits": "Class meanings/order, original input recipe and parameterless head operations are absent. Raw indices only; selected preprocessing is a research choice.",
       "strict_tensor_compatibility_verified": true
     },
     {

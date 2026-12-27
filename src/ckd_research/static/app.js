@@ -152,7 +152,7 @@ el("model-controls").onsubmit=async event=>{
   finally{button.textContent="Run on this image ↗";modelBusy(false);}
 };
 el("download").onclick=()=>{if(!current)return;const url=URL.createObjectURL(new Blob([JSON.stringify(current.report,null,2)+"\n"],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="CKD-Analysis.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-async function loadModels(){try{const response=await fetch("/api/models");if(!response.ok)throw new Error("Unable to read local model inventory");models=(await response.json()).models;for(const spec of models)el("model-select").add(new Option(spec.title+(spec.installed?"":" · not installed"),spec.id));el("checkpoint-status").textContent=`${models.filter(x=>x.installed).length} of 3 model checkpoints available locally. Generated samples remain software checks; they do not show model accuracy.`;}catch(e){error(e.message);}}
+async function loadModels(){try{const response=await fetch("/api/models");if(!response.ok)throw new Error("Unable to read local model inventory");models=(await response.json()).models;for(const spec of models)el("model-select").add(new Option(spec.title+(spec.installed?"":" · not installed"),spec.id));el("checkpoint-status").textContent=`${models.filter(x=>x.installed).length} of ${models.length} model checkpoints available locally. Generated samples remain software checks; they do not show model accuracy.`;}catch(e){error(e.message);}}
 selectExample("ultrasound");
 tab("examples");
 loadModels();

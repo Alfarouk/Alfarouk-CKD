@@ -1,9 +1,17 @@
 # Kidney Segmentation Lab
 
-Kidney Segmentation Lab runs Swin V2, EfficientNet-B4 and ConvNeXt models and
-measures regions from label masks. The browser and CLI use the same model and
-analysis code. Both can export the image, output and settings for each run. The Examples tab
-opens saved ultrasound and biopsy output figures.
+Kidney Segmentation Lab supports two research workflows.
+
+- **Swin Transformer V2 Tiny** segments kidney ultrasound images. The workbench
+  extracts anatomical features from the mask, including foreground area, major
+  and minor axes, and pixel counts per label.
+- **ConvNeXt Tiny** classifies renal histopathology patches for sclerosis
+  research. It returns two scores. The checkpoint does not establish which
+  index corresponds to sclerosis.
+
+The browser and CLI use the same inference and analysis code. The CLI exports
+images and reports. The browser displays results and downloads JSON reports.
+The Examples tab opens saved ultrasound and biopsy figures.
 
 ![Ultrasound and biopsy examples in the workbench](docs/images/workbench.jpg)
 
@@ -38,7 +46,7 @@ ckd serve --models-dir models
 ```
 
 Downloads require the [GitHub CLI](https://cli.github.com/) and access to this
-private repository. The downloader uses the existing sign-in, checks each
+repository’s model release. The downloader uses the existing sign-in, checks each
 SHA256 and preserves existing files. Model assets are pinned to release
 `v1.1.0`, independently of the application version. No credentials or model
 binaries are stored in Git.
@@ -52,9 +60,8 @@ settings and output. The workbench loads one model at a time.
 
 | Model | Output | Input profiles |
 | --- | --- | --- |
-| Swin V2 tiny | Four pixel-label IDs | Grayscale 256; grayscale 256 with CLAHE |
-| EfficientNet-B4 | Two output indices | RGB 224 or RGB 380 with ImageNet normalization; RGB 224 unit range |
-| ConvNeXt tiny | Two output indices | RGB 224 or RGB 380 with ImageNet normalization; RGB 224 unit range |
+| Swin Transformer V2 Tiny | Four pixel-label IDs | Grayscale 256; grayscale 256 with CLAHE |
+| ConvNeXt Tiny | Two output indices | RGB 224 or RGB 380 with ImageNet normalization; RGB 224 unit range |
 
 ```bash
 ckd models --models-dir models
@@ -62,15 +69,13 @@ ckd run-model --id source-swin-four --profile source-training-256 \
   --image image.png --models-dir models --output results/swin
 ckd run-model --id source-swin-four --profile source-clahe-256 \
   --image image.png --models-dir models --output results/swin-clahe
-ckd run-model --id biopsy-efficientnet --profile research-rgb-224 \
-  --image image.png --models-dir models --output results/efficientnet
 ckd run-model --id sclerosis-convnext --profile research-rgb-224 \
   --image image.png --models-dir models --output results/convnext
 ```
 
 The two Swin profiles use different grayscale decoding and resize methods.
-The CLAHE profile also changes local contrast. For the classifiers, the
-profiles compare image sizes and normalization settings. Their original
+The CLAHE profile also changes local contrast. The ConvNeXt profiles
+compare image sizes and normalization settings. The original classifier
 training recipe and class order are undocumented. See the
 [model card](docs/MODEL_CARD.md) before interpreting results.
 
@@ -82,9 +87,9 @@ ckd import-models --source-dir /path/to/checkpoints --models-dir models
 
 Import accepts only files whose hashes match the registry. It loads tensors
 with restricted loading, checks their names, shapes and finite values, then
-writes safetensors files. It leaves the input files unchanged. The private
-asset release also contains the `.pth` files; use
-`ckd fetch-models --models-dir models --include-originals` to download them.
+writes safetensors files. It leaves the input files unchanged. To download
+the two registered `.pth` files as well, run
+`ckd fetch-models --models-dir models --include-originals`.
 
 ## Analyze masks and geometry
 

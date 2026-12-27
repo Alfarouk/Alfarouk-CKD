@@ -60,6 +60,8 @@ const state = expression => vm.runInContext(expression, context);
   assert.equal(state("current"), null);
   assert.deepEqual(requests, ["/api/models"]);
   assert.equal(elements.get("analysis-image").src, "");
+  assert.match(elements.get("checkpoint-status").textContent, /^1 of 1 model checkpoints/);
+  assert.deepEqual(elements.get("model-select").children.map(option => option.value), ["test-model"]);
   const figures = [
     ["ultrasound", "/examples/ultrasound-output.jpg"],
     ["biopsy-sclerosed", "/examples/biopsy-sclerosed-output.jpg"],
